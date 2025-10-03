@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ livro.nome }} - Bibliotroca{% endblock %}
+
+{% block content %}
+    <h1>{{ livro.nome }}</h1>
+    <img src="{{ livro.foto.url }}" alt="{{ livro.nome }}" style="max-width: 100px;">
+    <p>Gênero: {{ livro.genero }}</p>
+    <p>Postado por: {{ livro.usuario.nome_completo }}</p>
+      <h2>Informações do Livro</h2>
+    <ul>
+        <li><strong>Autor:</strong> {{ livro.autor }}</li>
+        <li><strong>Páginas:</strong> {{ livro.paginas }}</li>
+        <li><strong>Ano:</strong> {{ livro.ano }}</li>
+        <li><strong>Editora:</strong> {{ livro.editora }}</li>
+        <li><strong>ISBN:</strong> {{ livro.isbn }}</li>
+    </ul>
+
+    {% if livro.detalhes %}
+        <h2>Detalhes</h2>
+        <p>{{ livro.detalhes }}</p>
+    {% endif %}
+
+    {% if user == livro.usuario %}
+        <a href="{% url 'excluir_livro' livro.id %}" class="btn btn-danger">Excluir Livro</a>
+        <hr>
+    {% endif %}
+
+    <h2>Comentários</h2>
+<p>Total: {{ mensagens_publicas|length }}</p>
+<div class="chat">
+    {% for mensagem in mensagens_publicas %}
+        <div style="display: flex; align-items: center; margin-bottom: 10px;">
+            {% if mensagem.usuario_remetente.foto %}
+                <img src="{{ mensagem.usuario_remetente.foto.url }}" 
+                     alt="Foto de {{ mensagem.usuario_remetente.nome_completo }}" 
+                     width="40" height="40" 
+                     style="border-radius: 50%; object-fit: cover; margin-right: 10px;">
+            {% else %}
+                <img src="{% static 'img/default.jpg' %}" 
+                     alt="Foto padrão" 
+                     width="40" height="40" 
+                     style="border-radius: 50%; object-fit: cover; margin-right: 10px;">
+            {% endif %}
+            
+            <div>
+                <strong>{{ mensagem.usuario_remetente.nome_completo }}:</strong> {{ mensagem.conteudo }}
+                {% if mensagem.usuario_destinatario == user and not mensagem.lida %}
+                    <span style="color: red; font-size: 0.9em;">(Não lida)</span>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+
+    {% if request.user.is_authenticated %}
+        <form method="post" action="{% url 'enviar_mensagem_publica' livro.id %}">
+            {% csrf_token %}
+            <textarea name="mensagem" placeholder="Digite sua mensagem"></textarea><br>
+            <button type="submit">Enviar</button>
+        </form>
+
+        <h2>Chat Privado</h2>
+        <div class="chat">
+            {% for mensagem in mensagens_privadas %}
+                <p>
+                    <strong>{{ mensagem.remetente.nome_completo }}:</strong> {{ mensagem.conteudo }}
+                </p>
+            {% endfor %}
+        </div>
+
+        {% if request.user.is_authenticated and request.user != livro.usuario %}
+            <form method="post" action="{% url 'enviar_mensagem_privada' livro.id %}">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit">Enviar Mensagem Privada</button>
+            </form>
+        {% elif request.user.is_authenticated %}
+            <p>Você não pode enviar mensagens para o seu proprio livro.</p>
+        {% else %}
+            <p>Voce precisa estar logado para enviar mensagens privadas.</p>
+        {% endif %}
+    {% endif %}
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Página Inicial{% endblock %}
+
+{% block content %}
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <h1>Bem-vindo à Bibliotroca!</h1>
+    <p>Aqui você pode trocar seus livros...</p>
+    
+
+    {% if request.user.is_authenticated %}
+        
+        {% if mensagens_nao_lidas > 0 %}
+            <p>Você tem {{ mensagens_nao_lidas }} mensagens não lidas. <a href="{% url 'mensagens_recebidas' %}">Ver Mensagens</a></p>
+        {% else %}
+            <p>Você não tem mensagens não lidas.</p>
+        {% endif %}
+        <div>
+            {% if user.foto %}
+    <img src="{{ user.foto.url }}" alt="Foto de perfil" width="80">
+{% else %}
+    <img src="{% static 'img/default_user.png' %}" alt="Foto padrão" width="80">
+{% endif %}
+<p>Olá, {{ request.user.nome_completo }}!</p>
+<a href="{% url 'perfil' %}">Meu Perfil</a>
+   
+    {% endif %}
+
+{% endblock %}

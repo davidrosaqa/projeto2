@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Meu Perfil{% endblock %}
+
+{% block content %}
+<h2>Meu Perfil</h2>
+
+<div>
+    {% if user.foto %}
+        <img src="{{ user.foto.url }}" alt="Foto de perfil" width="120">
+    {% else %}
+        <img src="{% static 'img/default_user.png' %}" alt="Foto padrão" width="120">
+    {% endif %}
+</div>
+
+<p><strong>Usuário:</strong> {{ request.user.nome_completo }}</p>
+<p><strong>Email:</strong> {{ user.email }}</p>
+
+<hr>
+
+<h3>Alterar Foto de Perfil</h3>
+<form method="POST" enctype="multipart/form-data" action="{% url 'alterar_foto' %}">
+    {% csrf_token %}
+    <input type="file" name="foto">
+    <button type="submit">Salvar Foto</button>
+</form>
+
+<hr>
+
+<h3>Alterar Email</h3>
+<form method="POST" action="{% url 'alterar_email' %}">
+    {% csrf_token %}
+    <input type="email" name="email" value="{{ user.email }}">
+    <button type="submit">Salvar Email</button>
+</form>
+
+<hr>
+
+<h3>Alterar Senha</h3>
+<form method="POST" action="{% url 'alterar_senha' %}">
+    {% csrf_token %}
+    <input type="password" name="senha_atual" placeholder="Senha Atual">
+    <input type="password" name="nova_senha" placeholder="Nova Senha">
+    <input type="password" name="confirmar_senha" placeholder="Confirmar Nova Senha">
+    <button type="submit">Alterar Senha</button>
+</form>
+
+<hr>
+
+<form method="POST" action="{% url 'sair' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Sair</button>
+
+             <form method="POST" action="{% url 'sair' %}" style="display:inline;">
+                {% csrf_token %}
+                
+                       <a href="{% url 'excluir_perfil' %}" class="btn btn-danger" 
+                        onclick="return confirm('Tem certeza que deseja excluir sua conta? Esta ação não pode ser desfeita.');">
+                        Excluir Perfil
+                        </a>
+            </form>
+</form>
+
+{% endblock %}

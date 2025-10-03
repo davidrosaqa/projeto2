@@ -1,0 +1,136 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% block title %}Bibliotroca{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/mensagens.css' %}">
+</head>
+<body>
+    <nav>
+        <div>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'livros' %}">Livros</a>
+          
+            {% if user.is_authenticated %}
+                <a href="{% url 'cadastrar_livro' %}">Cadastrar Livro</a>
+                 
+                {% else %}
+                <a href="{% url 'cadastrar' %}">Cadastrar</a>
+                <a href="{% url 'logar' %}">Login</a>
+            {% endif %}
+        </div>
+
+       
+    </nav>
+{% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+            <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>
+                {{ message }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+    <main class="container mt-4">
+        {% block content %}{% endblock %}
+    </main>
+    <footer>
+        <p>&copy; 2025 Bibliotroca | <a href="{% url 'contatos' %}">Contato</a></p>
+    </footer>
+    <!-- Botão do Chat -->
+<button id="chat-toggle">💬</button>
+
+<!-- Janela do Chat -->
+<div id="chat-container">
+    <div id="chat-box"></div>
+    <div id="input-area">
+        <input id="chat-input" type="text" placeholder="Digite sua mensagem..."
+               onkeypress="if(event.key==='Enter'){sendMessage();}">
+        <button id="send-btn" onclick="sendMessage()">Enviar</button>
+    </div>
+</div>
+
+<style>
+    #chat-toggle {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        cursor: pointer;
+        font-size: 22px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        z-index: 1000;
+    }
+    #chat-container {
+        display: none;
+        position: fixed;
+        bottom: 80px;
+        right: 20px;
+        width: 350px;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.3);
+        flex-direction: column;
+        z-index: 1000;
+    }
+    #chat-box {
+        height: 300px;
+        border-bottom: 1px solid #ccc;
+        padding: 10px;
+        overflow-y: auto;
+    }
+    .msg { margin: 5px 0; padding: 8px; border-radius: 5px; }
+    .user { background: #d1e7ff; text-align: right; }
+    .bot { background: #e2ffe2; text-align: left; }
+    #input-area { display: flex; }
+    #chat-input { flex: 1; padding: 10px; border: none; border-top: 1px solid #ccc; }
+    #send-btn { padding: 10px; background: #007bff; color: white; border: none; cursor: pointer; }
+</style>
+
+<script>
+    document.getElementById("chat-toggle").addEventListener("click", () => {
+        const chat = document.getElementById("chat-container");
+        chat.style.display = chat.style.display === "none" ? "flex" : "none";
+    });
+
+    async function sendMessage() {
+        const input = document.getElementById("chat-input");
+        const message = input.value.trim();
+        if (!message) return;
+        input.value = "";
+
+        const chatBox = document.getElementById("chat-box");
+        chatBox.innerHTML += `<div class="msg user"><b>Você:</b> ${message}</div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+            const response = await fetch("/chat/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ messages: [{ role: "user", content: message }] })
+            });
+
+            const data = await response.json();
+            if (data.reply) {
+                chatBox.innerHTML += `<div class="msg bot"><b>Gemini:</b> ${data.reply}</div>`;
+            } else {
+                chatBox.innerHTML += `<div class="msg bot"><b>Erro:</b> ${data.error}</div>`;
+            }
+        } catch (err) {
+            chatBox.innerHTML += `<div class="msg bot"><b>Erro:</b> Falha na conexão</div>`;
+        }
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+</script>
+
+</body>
+</html>

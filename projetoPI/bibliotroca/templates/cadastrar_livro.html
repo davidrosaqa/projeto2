@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Cadastrar Livro - Bibliotroca{% endblock %}
+
+{% block content %}
+    <h1>Cadastrar Livro</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Cadastrar</button>
+    </form>
+
+   
+    <script>
+    function buscarLivro() {
+        let titulo = document.getElementById("id_nome").value;
+
+        if (titulo.length > 2) {
+            fetch(`/api/buscar-livro/?titulo=${encodeURIComponent(titulo)}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.sucesso) {
+                    if (document.getElementById("id_autor")) {
+                        document.getElementById("id_autor").value = data.autor || "";
+                    }
+                    if (document.getElementById("id_paginas")) {
+                        document.getElementById("id_paginas").value = data.paginas || "";
+                    }
+                    if (document.getElementById("id_ano")) {
+                        document.getElementById("id_ano").value = data.ano || "";
+                    }
+                    if (document.getElementById("id_editora")) {
+                        document.getElementById("id_editora").value = data.editora || "";
+                    }
+                    if (document.getElementById("id_isbn")) {
+                        document.getElementById("id_isbn").value = data.isbn || "";
+                    }
+                }
+            });
+        }
+    }
+
+    
+    document.addEventListener("DOMContentLoaded", function() {
+        let nomeInput = document.getElementById("id_nome");
+        if (nomeInput) {
+            nomeInput.addEventListener("keyup", buscarLivro);
+        }
+    });
+    </script>
+{% endblock %}

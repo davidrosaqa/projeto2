@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Livros - Bibliotroca{% endblock %}
+
+{% block content %}
+    <h1>Livros</h1>
+
+  
+
+    <form method="GET">
+        <label for="genero">Filtrar por Gênero:</label>
+        <select name="genero" id="genero">
+            <option value="">Todos</option>
+            {% for genero in generos %}
+                <option value="{{ genero }}" {% if genero == genero_selecionado %}selected{% endif %}>{{ genero }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Filtrar</button>
+    </form>
+
+    <div class="livros-container">
+        <ul>
+            {% for livro in livros %}
+                <li>
+                    {% if livro.foto %}
+                        <img src="{{ livro.foto.url }}" alt="Capa do livro">
+                    {% else %}
+                        <p>(Sem imagem)</p>
+                    {% endif %}
+
+                    <h2>{{ livro.nome }}</h2>
+                    <p><strong>Postado por:</strong> {{ livro.usuario.nome_completo }}</p>
+                    <p><strong>Gênero:</strong> {{ livro.genero }}</p>
+                    <p><strong>Descrição:</strong> {{ livro.detalhes|truncatewords:20 }}</p>
+
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'detalhes_livro' livro.id %}">Ver Detalhes</a>
+                    {% else %}
+                        <small class="text-muted">Crie seu cadastro e realize seu login para ver detalhes.</small>
+                    {% endif %}
+                </li>
+            {% empty %}
+                <p>Nenhum livro disponível no momento.</p>
+            {% endfor %}
+        </ul>
+    </div>
+{% endblock %}
